@@ -130,15 +130,33 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 
 h1{
   font-size:clamp(3.4rem,15vw,11rem);margin:0;
-  letter-spacing:-.055em;
+  letter-spacing:-.055em;color:var(--gold);
 }
-.hero .label{display:block;margin-bottom:clamp(.9rem,2vw,1.3rem)}
-.hero .lede{
-  margin-top:clamp(1.2rem,3vw,1.9rem);max-width:34ch;
-  font-size:clamp(1.1rem,1rem + .7vw,1.5rem);color:var(--paper);
-}
-.hero .lede b{font-weight:700}
 .rule{width:3.4rem;height:3px;background:var(--gold);margin-top:clamp(1.4rem,3vw,2rem);border-radius:2px}
+
+/* hero line — lighter than the headings so it reads as a voice, not a banner */
+.hero .lede{
+  margin:clamp(1.4rem,3vw,2rem) 0 0;max-width:40ch;color:var(--paper);
+  font-size:clamp(1.15rem,1rem + .8vw,1.6rem);font-weight:600;
+  letter-spacing:-.022em;line-height:1.35;text-wrap:balance;
+}
+
+/* ---------------- pull quote ---------------- */
+.pull{border-block:1px solid var(--line);background:var(--surface)}
+.pull figure{margin:0}
+.pull .rule{margin:0 0 clamp(1.5rem,3.4vw,2.3rem)}
+.pull blockquote{
+  margin:0;color:var(--paper);text-wrap:balance;
+  font-size:clamp(1.5rem,1.1rem + 2.1vw,2.85rem);
+  font-weight:800;letter-spacing:-.038em;line-height:1.13;
+  /* em, not ch: ch would resolve against the figure's inherited size, not this one */
+  max-width:18em;
+}
+.pull blockquote p{margin:0}
+.pull figcaption{
+  margin-top:clamp(1.2rem,2.6vw,1.8rem);color:var(--gold);
+  font-weight:700;letter-spacing:.19em;text-transform:uppercase;font-size:.72rem;
+}
 
 /* ---------------- generic sections ---------------- */
 section{padding-block:var(--gap)}
@@ -243,10 +261,9 @@ footer a:hover{color:var(--paper)}
     </picture>
 
     <div class="shell">
-      <span class="label">Curiosity Limited</span>
       <h1>Curiosity</h1>
-      <p class="lede">An investment and management company, owned by <b>Justin Flitter</b>.</p>
       <div class="rule" aria-hidden="true"></div>
+      <p class="lede">The best opportunities never arrived as answers. They arrived as questions worth chasing.</p>
     </div>
   </section>
 
@@ -254,7 +271,7 @@ footer a:hover{color:var(--paper)}
     <div class="shell">
       <div class="head-2">
         <span class="label">What we are</span>
-        <h2>A holding company for a working life in technology.</h2>
+        <h2>A management company for a life working in technology.</h2>
         <p>Curiosity Limited holds and manages Justin Flitter&rsquo;s business interests &mdash; the ventures he has built, the companies he invests in, and the advisory work he does with New Zealand organisations.</p>
       </div>
     </div>
@@ -280,6 +297,18 @@ footer a:hover{color:var(--paper)}
           <span class="go">keynote.newzealand.ai <span aria-hidden="true">&rarr;</span></span>
         </a>
       </div>
+    </div>
+  </section>
+
+  <section id="quote" class="pull">
+    <div class="shell">
+      <figure>
+        <div class="rule" aria-hidden="true"></div>
+        <blockquote>
+          <p>Everything I&rsquo;ve built started as a question I couldn&rsquo;t let go of. Curiosity is the one advantage that compounds.</p>
+        </blockquote>
+        <figcaption>Justin Flitter</figcaption>
+      </figure>
     </div>
   </section>
 
