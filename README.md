@@ -25,7 +25,7 @@ so the two sites are maintained the same way.
 
 ## Measured performance
 
-Lighthouse 13.4.1, mobile, against the production markup:
+Lighthouse 13.4.1, run against the deployed site at https://curiosity.kiwi/:
 
 | Category | Mobile | Desktop |
 | --- | --- | --- |
@@ -35,11 +35,16 @@ Lighthouse 13.4.1, mobile, against the production markup:
 | SEO | 100 | 100 |
 | Agentic Browsing | 100 | 100 |
 
-Mobile: First Contentful Paint 0.6 s · Largest Contentful Paint 1.1 s · Total
-Blocking Time 0 ms · Cumulative Layout Shift 0. Desktop LCP 0.3 s.
+Mobile: FCP 1.0 s · LCP 1.0 s · TBT 0 ms · CLS 0, with **no** imperfect audits.
+Desktop: FCP 0.3 s · LCP 0.3 s · TBT 0 ms · CLS 0.
 
-The first four are what pagespeed.web.dev reports. Agentic Browsing is a newer
-Lighthouse 13 category; it scores `llms.txt`, among other things.
+The first four categories are what pagespeed.web.dev reports. Agentic Browsing
+is a newer Lighthouse 13 category; it scores `llms.txt`, among other things.
+
+Desktop reports one non-scoring insight, `image-delivery`: at a 1350 px viewport
+the browser picks the 1600 px hero variant, which Lighthouse calls 13.5 KB of
+waste. It attributes 0 ms to both FCP and LCP. That is inherent to having
+discrete srcset breakpoints and is not worth another variant.
 
 How those numbers are held:
 
