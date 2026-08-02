@@ -1,119 +1,135 @@
 # curiosity.kiwi
 
-Website for Curiosity.
-
-> **Status: holding page.** The content on the live site is deliberately minimal —
-> name, one line, a contact address. It exists so Netlify can be connected and the
-> domain mapped. Real copy, brand and structure are still to be decided; see
-> [Open questions](#open-questions).
+Website for **Curiosity Limited** — the investment and management company of
+Justin Flitter.
 
 ## What this is
 
 A single static HTML page. No build step, no framework, no dependencies, no
-external network requests. Open `index.html` in a browser and it works.
+external network requests, no JavaScript. Open `index.html` in a browser and it
+works.
 
 ```
 index.html          the whole site — markup and CSS, inline
 favicon.svg         ring-and-dot mark
+assets/             responsive WebP + JPEG derivatives, and the social preview
+tools/gen-images.py one-off script that produces assets/ from Images/
 netlify.toml        headers, caching, www redirect
 robots.txt          crawler rules, incl. explicit allows for AI crawlers
 sitemap.xml         single URL
+llms.txt            structured plain-text summary for LLMs and AI search
 ```
 
 Stack and conventions deliberately match [justinflitter.com](https://justinflitter.com)
 so the two sites are maintained the same way.
 
+## Measured performance
+
+Lighthouse 13.4.1, mobile, against the production markup:
+
+| Category | Mobile | Desktop |
+| --- | --- | --- |
+| Performance | 100 | 100 |
+| Accessibility | 100 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 100 | 100 |
+| Agentic Browsing | 100 | 100 |
+
+Mobile: First Contentful Paint 0.6 s · Largest Contentful Paint 1.1 s · Total
+Blocking Time 0 ms · Cumulative Layout Shift 0. Desktop LCP 0.3 s.
+
+The first four are what pagespeed.web.dev reports. Agentic Browsing is a newer
+Lighthouse 13 category; it scores `llms.txt`, among other things.
+
+How those numbers are held:
+
+- **No JavaScript at all**, so Total Blocking Time is structurally zero.
+- **CSS is inline** in the `<head>`, so nothing blocks the first render.
+- **System fonts only** — no webfont download, no flash of unstyled text.
+- **The hero image is the LCP element and is preloaded** with `fetchpriority="high"`
+  and a matching `imagesrcset`. The 640 px WebP that phones actually download is
+  **17 KB**; dark frames compress extremely well.
+- **Every image has explicit `width`/`height`**, so layout shift is zero.
+- The portrait is `loading="lazy"`; the hero deliberately is not.
+
+If you change the page, re-check it. `npx lighthouse <url>` runs the same engine
+as [pagespeed.web.dev](https://pagespeed.web.dev).
+
+> Two Lighthouse *insights* ("efficient cache lifetimes", "document request
+> latency") fail when auditing against a local `python3 -m http.server`, which
+> sends no `Cache-Control` and no compression. Both are handled in production by
+> `netlify.toml` and Netlify's brotli. They do not affect the category scores.
+
 ## Design
 
 Everything is driven from one `:root` block at the top of the `<style>` in
-`index.html`. **This palette is a placeholder** — replace those five colour
-values and the whole page re-skins.
+`index.html`.
 
 | Token | Value | Role |
 | --- | --- | --- |
-| `--paper` | `#FAF9F6` | page background |
-| `--ink` | `#16191F` | all body and heading text |
-| `--muted` | `#5F6672` | secondary text |
-| `--accent` | `#FF6B35` | fills, dots, the underline under the wordmark |
-| `--accent-2` | `#1F6F6B` | rings, focus outlines |
+| `--ink` | `#070B12` | page background |
+| `--surface` | `#0D131E` | raised panels (venture cards) |
+| `--paper` | `#F3F6FA` | primary text |
+| `--muted` | `#98A6BC` | secondary text |
+| `--gold` | `#FFC300` | eyebrow labels, rules, the email, accents |
 
-The accent never carries text. At roughly 3:1 against the paper it fails
-contrast for body copy, so it is used for fills and rules only and `--ink` does
-the text work. Keep that rule if you change the palette.
+The palette is taken from the stage photography — navy room, gold uplighting —
+and shares its gold with justinflitter.com.
+
+Note the inversion from that site: there, gold on off-white is about 1.7:1 and
+**never** carries text. Here, gold on `#070B12` is roughly 13:1, so it is safe
+for text and does the accent work directly. If you ever lighten the background,
+that stops being true.
 
 Typography is a single system-ui grotesk. Hierarchy comes from weight and
-letter-spacing only, so there are no webfonts to download and no flash of
-unstyled text.
-
-Background animation is three fixed layers — soft colour washes, a drifting dot
-grid, and expanding rings. All animate via `transform` and `opacity` only, so
-they stay on the compositor. Everything is disabled under
-`prefers-reduced-motion`.
+letter-spacing only.
 
 ## Editing
 
 Edit `index.html` directly. It is the only source of truth.
 
-Assets under `/assets` are served `immutable` with a one-year cache. If you add
-an image and later replace it, give it a new filename or it will stay stale in
-browsers that have already seen it.
+If you change page content, update `llms.txt` to match — it is the version AI
+assistants read, and the two drifting apart is how wrong answers about Curiosity
+get published.
+
+### Images
+
+Full-size originals live in `Images/` and are **git-ignored** — they are not
+served and would bloat the repo. The optimised derivatives under `assets/` are
+what ship.
+
+To regenerate after adding or replacing an original:
+
+```bash
+python3 tools/gen-images.py
+```
+
+It needs Pillow (`python3 -m pip install Pillow`) and writes WebP + progressive
+JPEG at 640/960/1280/1600/2000 for the hero, 320/480/640 for the portrait, plus
+`og.jpg` at 1200×630.
+
+Assets are served `immutable` with a one-year cache. If you replace an image,
+give it a new filename or it will stay stale in browsers that have already seen
+it.
 
 ## Deployment
 
 Netlify, from the `main` branch of this repo. No build command; the repo root is
 published as-is (`netlify.toml` sets `publish = "."`).
 
-### 1. Connect the repo to Netlify
-
-1. Netlify → **Add new site** → **Import an existing project** → **GitHub**.
-2. Authorise the **curiosity-kiwi** GitHub account if prompted, and pick
-   `curiosity-kiwi/curiosity`.
-3. Branch to deploy: `main`. Leave **build command** empty and **publish
-   directory** as `.` — `netlify.toml` already sets both, so the defaults Netlify
-   suggests can be accepted as-is.
-4. Deploy. Every push to `main` redeploys automatically.
-
-### 2. Map curiosity.kiwi
-
-In Netlify: **Site configuration → Domain management → Add a domain** →
-`curiosity.kiwi`. Set the apex (`curiosity.kiwi`, no `www`) as the primary
-domain — `netlify.toml` already 301s `www` to the apex.
-
-Then point DNS. Two options:
-
-**Option A — Netlify DNS (simplest).** Netlify shows four nameservers
-(`dns1.p0x.nsone.net` … `dns4.p0x.nsone.net`, where `0x` varies per account).
-Set those as the nameservers on the `.kiwi` domain at your registrar. Netlify
-then manages all records and provisions the certificate.
-
-**Option B — keep DNS at your registrar.** Add:
-
-| Type | Name | Value |
-| --- | --- | --- |
-| A | `@` | `75.2.60.5` |
-| CNAME | `www` | `<your-site-name>.netlify.app` |
-
-Use whatever values the Netlify UI shows on the domain screen rather than
-copying these blind — Netlify has changed its load-balancer IP before, and the
-UI is authoritative.
-
-Either way, HTTPS is automatic: Netlify provisions a Let's Encrypt certificate
-once DNS resolves. Propagation is usually minutes but can take up to 24 hours.
-Do not enable HSTS preload at the registrar until the certificate is live — the
-`Strict-Transport-Security` header in `netlify.toml` is already set, and
-preloading a domain that cannot yet serve HTTPS is painful to undo.
+**This is already live and wired up.** curiosity.kiwi resolves to Netlify
+(`75.2.60.5`), `www` points at the apex, DNS is at GoDaddy
+(`ns29/ns30.domaincontrol.com`), and HTTPS is serving with the security headers
+from `netlify.toml` applied. Pushing to `main` redeploys.
 
 ## Open questions
 
-These need answers before the holding page becomes a real site:
+Copy that is currently written from what is publicly known, and may want your
+own wording:
 
-- **What is Curiosity?** Product, agency, community, event, something else.
-- **Who is it for**, and what should a first-time visitor do.
-- **Brand** — name treatment, palette, logo. The current palette is a neutral
-  placeholder, not a decision.
-- **Copy** — headline, positioning, the one line that explains it.
-- **Contact** — the page currently uses `justin@flitter.co.nz`. If there is a
-  Curiosity address, swap it.
-- **Social preview image** — no `og:image` is set yet, so links shared to
-  LinkedIn or Slack will unfurl without a picture. Add `assets/og.jpg` at
-  1200×630 and the matching `og:image` tags when branding exists.
+- **The "What we are" paragraph** describes Curiosity as holding Justin's
+  ventures, investments and advisory work. Confirm that is how you want the
+  company characterised publicly.
+- **Ventures** lists AI New Zealand and the keynote/workshop business. Add any
+  other holdings or investments you want named.
+- The bio is condensed from justinflitter.com, so the two stay consistent.

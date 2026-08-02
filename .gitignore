@@ -3,3 +3,7 @@
 .netlify/
 node_modules/
 *.log
+
+# Full-size photo originals — not served. The optimised derivatives under
+# /assets are what ship. Regenerate them with tools/gen-images.py.
+Images/

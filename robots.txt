@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-# AI crawlers and assistants are welcome
+# AI crawlers and assistants are welcome — see /llms.txt
 User-agent: GPTBot
 Allow: /
 

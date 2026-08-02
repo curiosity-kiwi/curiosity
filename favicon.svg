@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Curiosity">
-  <rect width="32" height="32" rx="7" fill="#16191F"/>
-  <circle cx="16" cy="16" r="8.5" fill="none" stroke="#FAF9F6" stroke-width="2.4"/>
-  <circle cx="16" cy="16" r="3" fill="#FF6B35"/>
+  <rect width="32" height="32" rx="7" fill="#070B12"/>
+  <circle cx="16" cy="16" r="8.5" fill="none" stroke="#F3F6FA" stroke-width="2.4"/>
+  <circle cx="16" cy="16" r="3" fill="#FFC300"/>
 </svg>
