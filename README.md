@@ -6,8 +6,10 @@ Justin Flitter.
 ## What this is
 
 A single static HTML page. No build step, no framework, no dependencies, no
-external network requests, no JavaScript. Open `index.html` in a browser and it
-works.
+external network requests, no JavaScript of its own. Open `index.html` in a
+browser and it works. On the live site, Cloudflare injects its Web Analytics
+beacon (deferred, from static.cloudflareinsights.com); the CSP in
+`netlify.toml` allows that script and its reporting endpoint.
 
 ```
 index.html          the whole site — markup and CSS, inline
@@ -48,7 +50,8 @@ discrete srcset breakpoints and is not worth another variant.
 
 How those numbers are held:
 
-- **No JavaScript at all**, so Total Blocking Time is structurally zero.
+- **No JavaScript of its own**, so Total Blocking Time stays at zero. The only
+  script is Cloudflare's deferred analytics beacon, injected at the edge.
 - **CSS is inline** in the `<head>`, so nothing blocks the first render.
 - **System fonts only** — no webfont download, no flash of unstyled text.
 - **The hero image is the LCP element and is preloaded** with `fetchpriority="high"`
